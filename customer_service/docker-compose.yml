@@ -1,0 +1,41 @@
+﻿version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  customer-service:
+    build: .
+    ports:
+      - "8003:8003"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_customer
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-customer_service}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn customer_service.wsgi:application --bind 0.0.0.0:8003 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_customer
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_customer_service:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+volumes:
+  pgdata_customer_service:

@@ -1,0 +1,42 @@
+version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  cart-service:
+    build: .
+    ports:
+      - "8006:8006"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_cart
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - BOOK_SERVICE_URL=${BOOK_SERVICE_URL:-http://book-service:8005}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-cart-service}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn cart_service.wsgi:application --bind 0.0.0.0:8006 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_cart
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_cart:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"   # expose for local dev debugging only
+
+volumes:
+  pgdata_cart:

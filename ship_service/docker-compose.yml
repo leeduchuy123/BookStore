@@ -1,0 +1,41 @@
+﻿version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  ship-service:
+    build: .
+    ports:
+      - "8008:8008"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_ship
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-ship_service}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn ship_service.wsgi:application --bind 0.0.0.0:8008 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_ship
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_ship_service:/var/lib/postgresql/data
+    ports:
+      - "5438:5432"
+
+volumes:
+  pgdata_ship_service:

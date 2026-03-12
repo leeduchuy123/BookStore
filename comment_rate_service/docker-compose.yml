@@ -1,0 +1,41 @@
+﻿version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  comment-rate-service:
+    build: .
+    ports:
+      - "8010:8010"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_comment
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-comment_rate_service}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn comment_rate_service.wsgi:application --bind 0.0.0.0:8010 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_comment
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_comment_rate_service:/var/lib/postgresql/data
+    ports:
+      - "5440:5432"
+
+volumes:
+  pgdata_comment_rate_service:

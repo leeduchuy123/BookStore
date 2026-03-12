@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ hàng - Book Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f5f5f5;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            margin: 2px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-update {
+            background: #ffc107;
+            color: black;
+        }
+
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-shop {
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        a {
+            color: #007bff;
+        }
+
+        .nav {
+            margin-bottom: 20px;
+        }
+
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nav">
+        <a href="/" class="btn btn-shop">🛍️ Tiếp tục mua sách</a> |
+        <a href="http://localhost:8001/">📚 Quản lý sách</a>
+    </div>
+
+    <h1>🛒 Giỏ hàng của bạn</h1>
+
+    {% if cart_items %}
+    <table>
+        <tr>
+            <th>Sách</th>
+            <th>Tác giả</th>
+            <th>Giá</th>
+            <th>Số lượng</th>
+            <th>Thành tiền</th>
+            <th>Thao tác</th>
+        </tr>
+        {% for item in cart_items %}
+        <tr>
+            <td>{{ item.title }}</td>
+            <td>{{ item.author }}</td>
+            <td>{{ item.price }} VNĐ</td>
+            <td>
+                <button class="btn btn-update" onclick="updateQty({{ item.id }}, {{ item.quantity }} - 1)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button class="btn btn-update" onclick="updateQty({{ item.id }}, {{ item.quantity }} + 1)">+</button>
+            </td>
+            <td>{{ item.subtotal }} VNĐ</td>
+            <td>
+                <button class="btn btn-remove" onclick="removeItem({{ item.id }})">Xóa</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p class="total">Tổng cộng: {{ total_price }} VNĐ ({{ total_items }} cuốn)</p>
+
+    <button class="btn btn-clear" onclick="clearCart()">🗑️ Xóa tất cả</button>
+    <button class="btn btn-shop" onclick="alert('Cảm ơn bạn đã mua hàng! (Demo)')">💳 Thanh toán</button>
+    {% else %}
+    <p>Giỏ hàng trống. <a href="/">Mua sách ngay</a></p>
+    {% endif %}
+
+    <script>
+        async function updateQty(itemId, newQty) {
+            if (newQty < 1) {
+                removeItem(itemId);
+                return;
+            }
+            const response = await fetch('/api/cart/update/' + itemId + '/', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity: newQty })
+            });
+            if (response.ok) location.reload();
+        }
+
+        async function removeItem(itemId) {
+            const response = await fetch('/api/cart/remove/' + itemId + '/', { method: 'DELETE' });
+            if (response.ok) location.reload();
+        }
+
+        async function clearCart() {
+            if (confirm('Xóa tất cả sách khỏi giỏ hàng?')) {
+                const response = await fetch('/api/cart/clear/', { method: 'POST' });
+                if (response.ok) location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>

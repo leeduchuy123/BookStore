@@ -1,0 +1,42 @@
+version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  api-gateway:
+    build: .
+    ports:
+      - "8000:8000"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_gateway
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-jwt-secret}
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-gateway}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn api_gateway.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_gateway
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_gateway:/var/lib/postgresql/data
+    ports:
+      - "5430:5432"
+
+volumes:
+  pgdata_gateway:

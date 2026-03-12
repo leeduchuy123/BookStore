@@ -1,0 +1,41 @@
+﻿version: "3.9"
+
+networks:
+  internal:
+    driver: bridge
+
+services:
+  pay-service:
+    build: .
+    ports:
+      - "8009:8009"
+    networks: [internal]
+    depends_on: [db]
+    environment:
+      - DB_NAME=db_payment
+      - DB_USER=${DB_USER:-bookstore}
+      - DB_PASSWORD=${DB_PASSWORD:-bookstore_pass}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change-me-internal-secret}
+      - SECRET_KEY=${SECRET_KEY:-django-insecure-pay_service}
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    command: >
+      sh -c "python manage.py migrate &&
+             gunicorn pay_service.wsgi:application --bind 0.0.0.0:8009 --workers 2"
+
+  db:
+    image: postgres:15
+    networks: [internal]
+    environment:
+      POSTGRES_DB: db_payment
+      POSTGRES_USER: ${DB_USER:-bookstore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bookstore_pass}
+    volumes:
+      - pgdata_pay_service:/var/lib/postgresql/data
+    ports:
+      - "5439:5432"
+
+volumes:
+  pgdata_pay_service:

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Store - Quản lý sách</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            color: #00d9ff;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 10px 20px;
+            border: 1px solid #00d9ff;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        .add-book-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .add-book-section h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .book-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+
+        .book-card h3 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .book-card .author {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .book-card .description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .book-card .price {
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .book-card .stock {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .book-card .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .book-card .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: linear-gradient(90deg, #00ff88, #00d9ff);
+        }
+
+        .notification.error {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Book Store</h1>
+            <p>Quản lý kho sách của bạn</p>
+            <div class="nav-links">
+                <a href="/">Trang chủ</a>
+                <a href="http://localhost:8002/" target="_blank">🛒 Giỏ hàng</a>
+            </div>
+        </header>
+
+        <section class="add-book-section">
+            <h2>➕ Thêm sách mới</h2>
+            <form id="addBookForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">Tên sách</label>
+                        <input type="text" id="title" name="title" required placeholder="Nhập tên sách">
+                    </div>
+                    <div class="form-group">
+                        <label for="author">Tác giả</label>
+                        <input type="text" id="author" name="author" required placeholder="Nhập tên tác giả">
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Giá (VNĐ)</label>
+                        <input type="number" id="price" name="price" required placeholder="0" min="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">Số lượng</label>
+                        <input type="number" id="stock" name="stock" required placeholder="0" min="0">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="description">Mô tả</label>
+                        <textarea id="description" name="description" placeholder="Mô tả về cuốn sách..."></textarea>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <button type="submit" class="btn btn-primary">Thêm sách</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2 style="color: #00ff88; margin-bottom: 25px; font-size: 1.5rem;">📖 Danh sách sách</h2>
+            <div class="books-grid" id="booksGrid">
+                {% if books %}
+                    {% for book in books %}
+                    <div class="book-card" data-id="{{ book.id }}">
+                        <h3>{{ book.title }}</h3>
+                        <p class="author">{{ book.author }}</p>
+                        <p class="description">{{ book.description|default:"Chưa có mô tả" }}</p>
+                        <p class="price">{{ book.price|floatformat:0 }} VNĐ</p>
+                        <p class="stock">Còn {{ book.stock }} cuốn</p>
+                        <div class="actions">
+                            <button class="btn btn-danger" onclick="deleteBook({{ book.id }})">Xóa</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <h3>📭 Chưa có sách nào</h3>
+                        <p>Hãy thêm sách đầu tiên của bạn!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_URL = '/api/books/';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                price: parseFloat(document.getElementById('price').value),
+                stock: parseInt(document.getElementById('stock').value),
+                description: document.getElementById('description').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    showNotification('Thêm sách thành công!');
+                    location.reload();
+                } else {
+                    showNotification('Lỗi khi thêm sách!', 'error');
+                }
+            } catch (error) {
+                showNotification('Lỗi kết nối!', 'error');
+            }
+        });
+
+        async function deleteBook(id) {
+            if (!confirm('Bạn có chắc muốn xóa sách này?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}${id}/`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showNotification('Đã xóa sách!');
+                    location.reload();
+                } else {
+                    showNotification('Lỗi khi xóa sách!', 'error');
+                }
+            } catch (error) {
+                showNotification('Lỗi kết nối!', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách sách - Book Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .book {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .book h3 {
+            margin: 0 0 10px 0;
+            color: #007bff;
+        }
+
+        .price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-cart {
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        a {
+            color: #007bff;
+        }
+
+        .nav {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nav">
+        <a href="http://localhost:8001/">📚 Quản lý sách</a> |
+        <a href="/cart/" class="btn btn-cart">🛒 Xem giỏ hàng</a>
+    </div>
+
+    <h1>�️ Danh sách sách</h1>
+
+    {% if books %}
+    {% for book in books %}
+    <div class="book">
+        <h3>{{ book.title }}</h3>
+        <p><strong>Tác giả:</strong> {{ book.author }}</p>
+        <p>{{ book.description }}</p>
+        <p class="price">{{ book.price }} VNĐ</p>
+        <p>Còn lại: {{ book.stock }} cuốn</p>
+        <button class="btn btn-add" onclick="addToCart({{ book.id }})">🛒 Thêm vào giỏ</button>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>Chưa có sách nào. <a href="http://localhost:8001/">Thêm sách tại đây</a></p>
+    {% endif %}
+
+    <script>
+        async function addToCart(bookId) {
+            const response = await fetch('/api/cart/add/' + bookId + '/', { method: 'POST' });
+            if (response.ok) {
+                alert('Đã thêm vào giỏ hàng!');
+            } else {
+                alert('Lỗi khi thêm vào giỏ!');
+            }
+        }
+    </script>
+</body>
+
+</html>
